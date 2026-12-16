@@ -5,14 +5,44 @@
     "file": "audios/funk/CHA DE SAFADEZA - Marcynho Sensacao.mp3"
   },
   {
+    "title": "COMBATE - Aldair Playboy MC WM",
+    "category": "funk",
+    "file": "audios/funk/COMBATE - Aldair Playboy MC WM.mp3"
+  },
+  {
     "title": "DANCA DAS CADEIRAS  Marcynho Sensacao",
     "category": "funk",
     "file": "audios/funk/DANCA DAS CADEIRAS  Marcynho Sensacao.mp3"
   },
   {
+    "title": "Delano - Remexe Mexe",
+    "category": "funk",
+    "file": "audios/funk/Delano - Remexe Mexe.mp3"
+  },
+  {
+    "title": "Dennis e Kevin O Chris - TA OK",
+    "category": "funk",
+    "file": "audios/funk/Dennis e Kevin O Chris - TA OK.mp3"
+  },
+  {
+    "title": "Descontrolada - MC WM, DJ PEDRO AZEVEDO",
+    "category": "funk",
+    "file": "audios/funk/Descontrolada - MC WM, DJ PEDRO AZEVEDO.mp3"
+  },
+  {
+    "title": "DJ Guuga - Disputa pra qual mais kika",
+    "category": "funk",
+    "file": "audios/funk/DJ Guuga - Disputa pra qual mais kika.mp3"
+  },
+  {
     "title": "DJ Guuga e DJ Ivis  Volta Bebe Volta Nenem",
     "category": "funk",
     "file": "audios/funk/DJ Guuga e DJ Ivis  Volta Bebe Volta Nenem.mp3"
+  },
+  {
+    "title": "Dynho Alves - Malemolencia",
+    "category": "funk",
+    "file": "audios/funk/Dynho Alves - Malemolencia.mp3"
   },
   {
     "title": "Eduardinho dos Teclados - Baile do VJ",
@@ -25,9 +55,44 @@
     "file": "audios/funk/Felipe Amorim - Toca o Trompete.mp3"
   },
   {
+    "title": "Fuleragem - ORIGINAL MC WM",
+    "category": "funk",
+    "file": "audios/funk/Fuleragem - ORIGINAL MC WM.mp3"
+  },
+  {
+    "title": "Grave Bateu DJ GEGE",
+    "category": "funk",
+    "file": "audios/funk/Grave Bateu DJ GEGE.mp3"
+  },
+  {
+    "title": "MC Leleto - Treme o Bumbum",
+    "category": "funk",
+    "file": "audios/funk/MC Leleto - Treme o Bumbum.mp3"
+  },
+  {
+    "title": "Mentira ou Verdade - Biel Do Furduncinho, Mc Jvila",
+    "category": "funk",
+    "file": "audios/funk/Mentira ou Verdade - Biel Do Furduncinho, Mc Jvila.mp3"
+  },
+  {
     "title": "Michele Andrade, Eduardinho dos Teclados – Sextou de Novo",
     "category": "funk",
     "file": "audios/funk/Michele Andrade, Eduardinho dos Teclados – Sextou de Novo.mp3"
+  },
+  {
+    "title": "Mtg Sarra Sarra - Versao Light Funk",
+    "category": "funk",
+    "file": "audios/funk/Mtg Sarra Sarra - Versao Light Funk.mp3"
+  },
+  {
+    "title": "O GRAVE FAZ BUM - DJ GEGE e DJ GUUGA",
+    "category": "funk",
+    "file": "audios/funk/O GRAVE FAZ BUM - DJ GEGE e DJ GUUGA.mp3"
+  },
+  {
+    "title": "Pode Sentar - MC Livinho e DJ Guuga",
+    "category": "funk",
+    "file": "audios/funk/Pode Sentar - MC Livinho e DJ Guuga.mp3"
   },
   {
     "title": "Rabetao Desce   Aureo Deni  Grafith",
@@ -38,6 +103,11 @@
     "title": "ROGERINHO E WESLEY SAFADAO - TCHUCO NELA",
     "category": "funk",
     "file": "audios/funk/ROGERINHO E WESLEY SAFADAO - TCHUCO NELA.mp3"
+  },
+  {
+    "title": "SO SEQUENCIA DE TOMA -  DJ GUUGA, DJ CASSULA",
+    "category": "funk",
+    "file": "audios/funk/SO SEQUENCIA DE TOMA -  DJ GUUGA, DJ CASSULA.mp3"
   },
   {
     "title": "Nelly Furtado - Say It Right M-BEATZ",
@@ -65,9 +135,79 @@
     "file": "audios/outras/Uma Nora pra Cada Dia - Kevinho.mp3"
   },
   {
+    "title": "Bruno  Marrone  Essa Historia eu Conheco",
+    "category": "sertao",
+    "file": "audios/sertao/Bruno  Marrone  Essa Historia eu Conheco.mp3"
+  },
+  {
+    "title": "Bruno  Marrone  Facas",
+    "category": "sertao",
+    "file": "audios/sertao/Bruno  Marrone  Facas.mp3"
+  },
+  {
+    "title": "Bruno  Marrone  Meu Disfarce",
+    "category": "sertao",
+    "file": "audios/sertao/Bruno  Marrone  Meu Disfarce.mp3"
+  },
+  {
+    "title": "Bruno  Marrone  Nova Flor Os Homens Nao Devem Chorar",
+    "category": "sertao",
+    "file": "audios/sertao/Bruno  Marrone  Nova Flor Os Homens Nao Devem Chorar.mp3"
+  },
+  {
+    "title": "Bruno  Marrone  Um Bom Perdedor",
+    "category": "sertao",
+    "file": "audios/sertao/Bruno  Marrone  Um Bom Perdedor.mp3"
+  },
+  {
+    "title": "Bruno  Marrone Enzo Rabelo  Filho Prodigo",
+    "category": "sertao",
+    "file": "audios/sertao/Bruno  Marrone Enzo Rabelo  Filho Prodigo.mp3"
+  },
+  {
+    "title": "GUSTTAVO  LIMA   LUIS FONSI  VAGABUNDO",
+    "category": "sertao",
+    "file": "audios/sertao/GUSTTAVO  LIMA   LUIS FONSI  VAGABUNDO.mp3"
+  },
+  {
+    "title": "Gusttavo Lima  60 Segundos",
+    "category": "sertao",
+    "file": "audios/sertao/Gusttavo Lima  60 Segundos.mp3"
+  },
+  {
+    "title": "Gusttavo Lima  Frases Tao Doidas",
+    "category": "sertao",
+    "file": "audios/sertao/Gusttavo Lima  Frases Tao Doidas.mp3"
+  },
+  {
+    "title": "Gusttavo Lima  Tocando em Frente",
+    "category": "sertao",
+    "file": "audios/sertao/Gusttavo Lima  Tocando em Frente.mp3"
+  },
+  {
     "title": "Gusttavo Lima - Bala Alojada",
     "category": "sertao",
     "file": "audios/sertao/Gusttavo Lima - Bala Alojada.mp3"
+  },
+  {
+    "title": "Henrique e Juliano   AMIGO DA MINHA SAUDADE",
+    "category": "sertao",
+    "file": "audios/sertao/Henrique e Juliano   AMIGO DA MINHA SAUDADE.mp3"
+  },
+  {
+    "title": "Henrique e Juliano  CE ME CONHECE EU ME CONHECO",
+    "category": "sertao",
+    "file": "audios/sertao/Henrique e Juliano  CE ME CONHECE EU ME CONHECO.mp3"
+  },
+  {
+    "title": "Henrique e Juliano  SEJA EX",
+    "category": "sertao",
+    "file": "audios/sertao/Henrique e Juliano  SEJA EX.mp3"
+  },
+  {
+    "title": "Henrique e Juliano  VAI COM CALMA",
+    "category": "sertao",
+    "file": "audios/sertao/Henrique e Juliano  VAI COM CALMA.mp3"
   },
   {
     "title": "Henrique e Juliano -  AMIGO DA MINHA SAUDADE",
@@ -78,6 +218,21 @@
     "title": "Henrique e Juliano - CE ME CONHECE EU ME CONHECO",
     "category": "sertao",
     "file": "audios/sertao/Henrique e Juliano - CE ME CONHECE EU ME CONHECO.mp3"
+  },
+  {
+    "title": "Israel  Rodolffo anacastela - Bombonzinho",
+    "category": "sertao",
+    "file": "audios/sertao/Israel  Rodolffo anacastela - Bombonzinho.mp3"
+  },
+  {
+    "title": "Matheus  Kauan  A Rosa E O BeijaFlor",
+    "category": "sertao",
+    "file": "audios/sertao/Matheus  Kauan  A Rosa E O BeijaFlor.mp3"
+  },
+  {
+    "title": "Ze Neto e Cristiano  Oi tudo bem Voces e Deus",
+    "category": "sertao",
+    "file": "audios/sertao/Ze Neto e Cristiano  Oi tudo bem Voces e Deus.mp3"
   },
   {
     "title": "Ze Neto e Cristiano - Cadeira Cativa",
