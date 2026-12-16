@@ -1,26 +1,92 @@
-{
-  "funk": [
-    { "titulo": "Eduardinho dos Teclados - Baile do VJ", "arquivo": "audios/funk/Eduardinho dos Teclados - Baile do VJ.mp3" },
-    { "titulo": "Felipe Amorim - Toca o Trompete", "arquivo": "audios/funk/Felipe Amorim - Toca o Trompete.mp3" },
-    { "titulo": "Michele Andrade, Eduardinho dos Teclados – Sextou de Novo", "arquivo": "audios/funk/Michele Andrade, Eduardinho dos Teclados – Sextou de Novo.mp3" },
-    { "titulo": "ROGERINHO E WESLEY SAFADAO - TCHUCO NELA", "arquivo": "audios/funk/ROGERINHO E WESLEY SAFADAO - TCHUCO NELA.mp3" },
-    { "titulo": "CHA DE SAFADEZA - Marcynho Sensacao", "arquivo": "audios/funk/CHA DE SAFADEZA - Marcynho Sensacao.mp3" },
-    { "titulo": "DANCA DAS CADEIRAS  Marcynho Sensacao", "arquivo": "audios/funk/DANCA DAS CADEIRAS  Marcynho Sensacao.mp3" },
-    { "titulo": "Rabetao Desce   Aureo Deni  Grafith", "arquivo": "audios/funk/Rabetao Desce   Aureo Deni  Grafith.mp3" },
-    { "titulo": "DJ Guuga e DJ Ivis  Volta Bebe Volta Nenem", "arquivo": "audios/funk/DJ Guuga e DJ Ivis  Volta Bebe Volta Nenem.mp3" }
-  ],
-  "sertao": [
-    { "titulo": "Henrique e Juliano -  AMIGO DA MINHA SAUDADE", "arquivo": "audios/sertao/Henrique e Juliano -  AMIGO DA MINHA SAUDADE.mp3" },
-    { "titulo": "Henrique e Juliano - CE ME CONHECE EU ME CONHECO", "arquivo": "audios/sertao/Henrique e Juliano - CE ME CONHECE EU ME CONHECO.mp3" },
-    { "titulo": "Gusttavo Lima - Bala Alojada", "arquivo": "audios/sertao/Gusttavo Lima - Bala Alojada.mp3" },
-    { "titulo": "Ze Neto e Cristiano - Cadeira Cativa", "arquivo": "audios/sertao/Ze Neto e Cristiano - Cadeira Cativa.mp3" },
-    { "titulo": "Zezé Di Camargo  Irmão da Lua Amigo das Estrelas", "arquivo": "audios/sertao/Zezé Di Camargo  Irmão da Lua Amigo das Estrelas.mp3" }
-  ],
-  "outras": [
-    { "titulo": "Nelly Furtado - Say It Right M-BEATZ", "arquivo": "audios/outras/Nelly Furtado - Say It Right M-BEATZ.mp3" },
-    { "titulo": "The Power of Love & I m Alive - Celine Dion", "arquivo": "audios/outras/The Power of Love & I m Alive - Celine Dion.mp3" },
-    { "titulo": "Pela Ultima Vez - Grupo Menos e Mais NATTAN", "arquivo": "audios/outras/Pela Ultima Vez - Grupo Menos e Mais NATTAN.mp3" },
-    { "titulo": "SENTADAO - PEDRO SAMPAIO", "arquivo": "audios/outras/SENTADAO - PEDRO SAMPAIO.mp3" },
-    { "titulo": "Uma Nora pra Cada Dia - Kevinho", "arquivo": "audios/outras/Uma Nora pra Cada Dia - Kevinho.mp3" }
-  ]
-}
+[
+  {
+    "title": "CHA DE SAFADEZA - Marcynho Sensacao",
+    "category": "funk",
+    "file": "audios/funk/CHA DE SAFADEZA - Marcynho Sensacao.mp3"
+  },
+  {
+    "title": "DANCA DAS CADEIRAS  Marcynho Sensacao",
+    "category": "funk",
+    "file": "audios/funk/DANCA DAS CADEIRAS  Marcynho Sensacao.mp3"
+  },
+  {
+    "title": "DJ Guuga e DJ Ivis  Volta Bebe Volta Nenem",
+    "category": "funk",
+    "file": "audios/funk/DJ Guuga e DJ Ivis  Volta Bebe Volta Nenem.mp3"
+  },
+  {
+    "title": "Eduardinho dos Teclados - Baile do VJ",
+    "category": "funk",
+    "file": "audios/funk/Eduardinho dos Teclados - Baile do VJ.mp3"
+  },
+  {
+    "title": "Felipe Amorim - Toca o Trompete",
+    "category": "funk",
+    "file": "audios/funk/Felipe Amorim - Toca o Trompete.mp3"
+  },
+  {
+    "title": "Michele Andrade, Eduardinho dos Teclados – Sextou de Novo",
+    "category": "funk",
+    "file": "audios/funk/Michele Andrade, Eduardinho dos Teclados – Sextou de Novo.mp3"
+  },
+  {
+    "title": "Rabetao Desce   Aureo Deni  Grafith",
+    "category": "funk",
+    "file": "audios/funk/Rabetao Desce   Aureo Deni  Grafith.mp3"
+  },
+  {
+    "title": "ROGERINHO E WESLEY SAFADAO - TCHUCO NELA",
+    "category": "funk",
+    "file": "audios/funk/ROGERINHO E WESLEY SAFADAO - TCHUCO NELA.mp3"
+  },
+  {
+    "title": "Nelly Furtado - Say It Right M-BEATZ",
+    "category": "outras",
+    "file": "audios/outras/Nelly Furtado - Say It Right M-BEATZ.mp3"
+  },
+  {
+    "title": "Pela Ultima Vez - Grupo Menos e Mais NATTAN",
+    "category": "outras",
+    "file": "audios/outras/Pela Ultima Vez - Grupo Menos e Mais NATTAN.mp3"
+  },
+  {
+    "title": "SENTADAO - PEDRO SAMPAIO",
+    "category": "outras",
+    "file": "audios/outras/SENTADAO - PEDRO SAMPAIO.mp3"
+  },
+  {
+    "title": "The Power of Love & I m Alive - Celine Dion",
+    "category": "outras",
+    "file": "audios/outras/The Power of Love & I m Alive - Celine Dion.mp3"
+  },
+  {
+    "title": "Uma Nora pra Cada Dia - Kevinho",
+    "category": "outras",
+    "file": "audios/outras/Uma Nora pra Cada Dia - Kevinho.mp3"
+  },
+  {
+    "title": "Gusttavo Lima - Bala Alojada",
+    "category": "sertao",
+    "file": "audios/sertao/Gusttavo Lima - Bala Alojada.mp3"
+  },
+  {
+    "title": "Henrique e Juliano -  AMIGO DA MINHA SAUDADE",
+    "category": "sertao",
+    "file": "audios/sertao/Henrique e Juliano -  AMIGO DA MINHA SAUDADE.mp3"
+  },
+  {
+    "title": "Henrique e Juliano - CE ME CONHECE EU ME CONHECO",
+    "category": "sertao",
+    "file": "audios/sertao/Henrique e Juliano - CE ME CONHECE EU ME CONHECO.mp3"
+  },
+  {
+    "title": "Ze Neto e Cristiano - Cadeira Cativa",
+    "category": "sertao",
+    "file": "audios/sertao/Ze Neto e Cristiano - Cadeira Cativa.mp3"
+  },
+  {
+    "title": "Zezé Di Camargo  Irmão da Lua Amigo das Estrelas",
+    "category": "sertao",
+    "file": "audios/sertao/Zezé Di Camargo  Irmão da Lua Amigo das Estrelas.mp3"
+  }
+]
