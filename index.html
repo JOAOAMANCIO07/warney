@@ -517,24 +517,54 @@
     function normalizarLista(dados) {
       if (!Array.isArray(dados)) return [];
       return dados
-        .filter((item) => item && typeof item.arquivo === "string" && item.arquivo.trim().length > 0)
         .map((item) => {
-          const arq = item.arquivo.trim();
-          const nomePadrao = arq.split("/").pop().replace(/\.mp3$/i, "");
+          if (!item || typeof item !== "object") return null;
+          const arqBruto = (typeof item.file === "string" && item.file.trim())
+            ? item.file.trim()
+            : ((typeof item.arquivo === "string" && item.arquivo.trim()) ? item.arquivo.trim() : "");
+          if (!arqBruto) return null;
+
+          const tituloBruto = (typeof item.title === "string" && item.title.trim())
+            ? item.title.trim()
+            : ((typeof item.titulo === "string" && item.titulo.trim()) ? item.titulo.trim() : "");
+
+          const nomePadrao = arqBruto.split("/").pop().replace(/\.mp3$/i, "");
           return {
-            titulo: (typeof item.titulo === "string" && item.titulo.trim().length > 0)
-              ? item.titulo.trim()
-              : nomePadrao,
-            arquivo: arq
+            titulo: tituloBruto || nomePadrao,
+            arquivo: arqBruto
           };
-        });
+        })
+        .filter(Boolean);
     }
 
     function normalizarCatalogo(dados) {
       const limpo = {};
-      if (dados && typeof dados === "object" && !Array.isArray(dados)) {
+
+      if (Array.isArray(dados)) {
+        dados.forEach((item) => {
+          if (!item || typeof item !== "object") return;
+          const catRaw = (typeof item.category === "string" && item.category.trim())
+            ? item.category.trim()
+            : ((typeof item.categoria === "string" && item.categoria.trim()) ? item.categoria.trim() : "geral");
+          const chaveCat = catRaw.toLowerCase();
+          if (!limpo[chaveCat]) limpo[chaveCat] = [];
+          limpo[chaveCat].push(item);
+        });
+
+        Object.keys(limpo).forEach((chave) => {
+          const listaNormalizada = normalizarLista(limpo[chave]);
+          if (listaNormalizada.length > 0) {
+            limpo[chave] = listaNormalizada;
+          } else {
+            delete limpo[chave];
+          }
+        });
+        return limpo;
+      }
+
+      if (dados && typeof dados === "object") {
         Object.keys(dados).forEach((chave) => {
-          const nomeLimpo = String(chave).trim();
+          const nomeLimpo = String(chave).trim().toLowerCase();
           if (!nomeLimpo) return;
           const lista = normalizarLista(dados[chave]);
           if (lista.length > 0) {
@@ -542,6 +572,7 @@
           }
         });
       }
+
       return limpo;
     }
 
