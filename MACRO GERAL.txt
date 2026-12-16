@@ -1,0 +1,697 @@
+Option Explicit
+
+' ==============================================================================
+' MACRO: PublicarPlayWarneyCentralizado
+' OBJETIVO: Fluxo centralizado direto em E:\00-WARNEY:
+'   1) Lê as subpastas de músicas dentro de E:\00-WARNEY (ou E:\00-WARNEY\audios),
+'      ignorando .git e pastas de sistema/player.
+'   2) Atualiza o playlist.json (UTF-8 sem BOM) na raiz de E:\00-WARNEY com
+'      novos MP3 no topo de cada aba e mantendo existentes sem duplicar.
+'   3) Executa git add, git commit (se houver mudança) e git push silenciosamente.
+' ==============================================================================
+
+Private Const PASTA_CENTRAL_WARNEY As String = "E:\00-WARNEY"
+Private Const URL_REPO_GIT As String = "https://github.com/JOAOAMANCIO07/warney.git"
+Private Const SUBPASTA_AUDIO_PADRAO As String = "audios"
+Private Const GIT_EXE_FALLBACK As String = "C:\Program Files\Git\cmd\git.exe"
+
+Private Type TTrackItem
+    Titulo As String
+    Arquivo As String
+End Type
+
+Private Type TTabPlaylist
+    NomeAba As String
+    Itens() As TTrackItem
+    Quantidade As Long
+End Type
+
+Public Sub PublicarPlayWarneyCentralizado()
+    Dim pastaBase As String
+    Dim pastaOrigemAudios As String
+    Dim caminhoJsonRepo As String
+    Dim abas() As TTabPlaylist
+    Dim qtdAbas As Long
+    Dim subpastasEncontradas As Collection
+    Dim idxSub As Long
+    Dim nomeSubpasta As String
+    Dim chaveAba As String
+    Dim caminhoSubpasta As String
+    Dim prefixoRelativoJson As String
+    Dim arquivosMp3 As Collection
+    Dim idxAba As Long
+    Dim totalNovosGeral As Long
+    Dim totalExistentesGeral As Long
+    Dim totalFinalGeral As Long
+    Dim jsonTexto As String
+    Dim msgCommit As String
+    Dim comandoGit As String
+    Dim codigoSaida As Long
+
+    On Error GoTo TrataErro
+
+    pastaBase = PASTA_CENTRAL_WARNEY
+    If Not GarantirPastaExiste(pastaBase) Then
+        MsgBox "Não foi possível acessar ou criar a pasta centralizada:" & vbCrLf & pastaBase, _
+               vbCritical, "Play Warney - Pasta Central"
+        Exit Sub
+    End If
+
+    If Not GarantirRepositorioPronto(pastaBase, URL_REPO_GIT) Then
+        MsgBox "Não foi possível preparar o repositório Git em:" & vbCrLf & pastaBase & vbCrLf & vbCrLf & _
+               "Verifique sua conexão ou o executável do Git em:" & vbCrLf & GIT_EXE_FALLBACK, _
+               vbCritical, "Play Warney - Git"
+        Exit Sub
+    End If
+
+    ' Se existirem subpastas de categorias dentro de E:\00-WARNEY\audios, lê de lá;
+    ' caso contrário, lê das subpastas de categorias direto em E:\00-WARNEY.
+    pastaOrigemAudios = JuntarCaminho(pastaBase, SUBPASTA_AUDIO_PADRAO)
+    If PastaTemSubpastasMp3(pastaOrigemAudios) Then
+        Set subpastasEncontradas = ListarSubpastasMusica(pastaOrigemAudios, "")
+        prefixoRelativoJson = SUBPASTA_AUDIO_PADRAO
+    Else
+        pastaOrigemAudios = pastaBase
+        Set subpastasEncontradas = ListarSubpastasMusica(pastaBase, SUBPASTA_AUDIO_PADRAO)
+        prefixoRelativoJson = ""
+    End If
+
+    If subpastasEncontradas Is Nothing Or subpastasEncontradas.Count = 0 Then
+        MsgBox "Nenhuma subpasta com arquivos .mp3 foi encontrada em:" & vbCrLf & pastaOrigemAudios, _
+               vbExclamation, "Play Warney"
+        Exit Sub
+    End If
+
+    caminhoJsonRepo = JuntarCaminho(pastaBase, "playlist.json")
+
+    qtdAbas = 0
+    GarantirAbaExiste abas, qtdAbas, "funk"
+    GarantirAbaExiste abas, qtdAbas, "sertao"
+    GarantirAbaExiste abas, qtdAbas, "outras"
+
+    If ArquivoExiste(caminhoJsonRepo) Then
+        CarregarJsonExistentePorAba caminhoJsonRepo, abas, qtdAbas
+    End If
+
+    For idxSub = 1 To subpastasEncontradas.Count
+        nomeSubpasta = CStr(subpastasEncontradas(idxSub))
+        chaveAba = LCase$(Trim$(nomeSubpasta))
+        caminhoSubpasta = JuntarCaminho(pastaOrigemAudios, nomeSubpasta)
+
+        Set arquivosMp3 = ListarArquivosMp3NaOrdemDaPasta(caminhoSubpasta)
+        If arquivosMp3.Count > 0 Then
+            idxAba = GarantirAbaExiste(abas, qtdAbas, chaveAba)
+            If Len(prefixoRelativoJson) > 0 Then
+                MesclarNovosNoTopoDaAba abas(idxAba), prefixoRelativoJson & "/" & chaveAba, arquivosMp3
+            Else
+                MesclarNovosNoTopoDaAba abas(idxAba), chaveAba, arquivosMp3
+            End If
+        End If
+    Next idxSub
+
+    totalNovosGeral = 0
+    totalExistentesGeral = 0
+    totalFinalGeral = 0
+    jsonTexto = MontarJsonPorAbaFormatado(abas, qtdAbas, totalNovosGeral, totalExistentesGeral, totalFinalGeral)
+
+    If totalFinalGeral = 0 Then
+        MsgBox "Nenhum arquivo .mp3 foi encontrado nas subpastas de:" & vbCrLf & pastaOrigemAudios, _
+               vbExclamation, "Play Warney"
+        Exit Sub
+    End If
+
+    SalvarTextoUtf8NoBom caminhoJsonRepo, jsonTexto
+
+    msgCommit = "Atualiza playlist.json Play Warney (" & Format$(Now, "yyyy-mm-dd hh:nn:ss") & ")"
+    comandoGit = MontarComandoGitAddCommitPush(pastaBase, msgCommit)
+    codigoSaida = ExecutarComandoSilencioso(comandoGit)
+
+    If codigoSaida = 0 Then
+        MsgBox "Playlist centralizada publicada com sucesso!" & vbCrLf & vbCrLf & _
+               "Pasta central: " & pastaBase & vbCrLf & _
+               "JSON atualizado: " & caminhoJsonRepo & vbCrLf & _
+               "Total de faixas no JSON: " & totalFinalGeral, _
+               vbInformation, "Play Warney - Publicado"
+    Else
+        MsgBox "O playlist.json foi salvo em:" & vbCrLf & caminhoJsonRepo & vbCrLf & vbCrLf & _
+               "Porém o comando Git retornou código " & codigoSaida & ". Confira a autenticação no GitHub.", _
+               vbExclamation, "Play Warney - Aviso no Git"
+    End If
+    Exit Sub
+
+TrataErro:
+    MsgBox "Erro na automação (" & Err.Number & "): " & Err.Description, _
+           vbCritical, "Play Warney - Erro"
+End Sub
+
+Private Function PastaTemSubpastasMp3(ByVal pastaAlvo As String) As Boolean
+    Dim col As Collection
+    Dim i As Long
+    Dim mp3s As Collection
+
+    If Not GarantirPastaExiste(pastaAlvo) Then Exit Function
+    Set col = ListarSubpastasMusica(pastaAlvo, "")
+    For i = 1 To col.Count
+        Set mp3s = ListarArquivosMp3NaOrdemDaPasta(JuntarCaminho(pastaAlvo, CStr(col(i))))
+        If mp3s.Count > 0 Then
+            PastaTemSubpastasMp3 = True
+            Exit Function
+        End If
+    Next i
+End Function
+
+Private Function ListarSubpastasMusica(ByVal pastaPai As String, ByVal pastaExtraIgnorada As String) As Collection
+    Dim col As New Collection
+    Dim nomeItem As String
+    Dim caminhoItem As String
+    Dim attrItem As Long
+    Dim chave As String
+
+    nomeItem = Dir$(JuntarCaminho(pastaPai, "*"), vbDirectory)
+    Do While Len(nomeItem) > 0
+        If nomeItem <> "." And nomeItem <> ".." Then
+            caminhoItem = JuntarCaminho(pastaPai, nomeItem)
+            On Error Resume Next
+            attrItem = GetAttr(caminhoItem)
+            On Error GoTo 0
+
+            If (attrItem And vbDirectory) = vbDirectory Then
+                chave = LCase$(Trim$(nomeItem))
+                If chave <> ".git" And chave <> ".github" And chave <> "play warney" And _
+                   (Len(pastaExtraIgnorada) = 0 Or StrComp(chave, LCase$(Trim$(pastaExtraIgnorada)), vbTextCompare) <> 0) Then
+                    col.Add nomeItem
+                End If
+            End If
+        End If
+        nomeItem = Dir$()
+    Loop
+
+    Set ListarSubpastasMusica = col
+End Function
+
+Private Function GarantirRepositorioPronto(ByVal pastaRepo As String, ByVal urlRepo As String) As Boolean
+    Dim gitCmd As String
+    Dim cmdClonar As String
+    Dim rc As Long
+
+    gitCmd = ObterComandoGit()
+
+    If PastaTemGit(pastaRepo) Then
+        GarantirRepositorioPronto = True
+        Exit Function
+    End If
+
+    If Not GarantirPastaExiste(pastaRepo) Then
+        GarantirRepositorioPronto = False
+        Exit Function
+    End If
+
+    cmdClonar = "cmd.exe /c " & gitCmd & " clone """ & urlRepo & """ """ & pastaRepo & """"
+    rc = ExecutarComandoSilencioso(cmdClonar)
+
+    GarantirRepositorioPronto = (rc = 0 And PastaTemGit(pastaRepo))
+End Function
+
+Private Function MontarComandoGitAddCommitPush(ByVal pastaRepo As String, ByVal mensagemCommit As String) As String
+    Dim gitCmd As String
+    gitCmd = ObterComandoGit()
+
+    MontarComandoGitAddCommitPush = "cmd.exe /c cd /d """ & pastaRepo & """ && " & _
+                                    gitCmd & " add . && " & _
+                                    "(" & gitCmd & " diff --cached --quiet || " & gitCmd & " commit -m """ & mensagemCommit & """) && " & _
+                                    gitCmd & " push"
+End Function
+
+Private Function ObterComandoGit() As String
+    If ArquivoExiste(GIT_EXE_FALLBACK) Then
+        ObterComandoGit = """" & GIT_EXE_FALLBACK & """"
+    Else
+        ObterComandoGit = "git"
+    End If
+End Function
+
+Private Function PastaTemGit(ByVal pasta As String) As Boolean
+    PastaTemGit = GarantirPastaExiste(JuntarCaminho(pasta, ".git")) Or _
+                  ArquivoExiste(JuntarCaminho(pasta, ".git\HEAD"))
+End Function
+
+Private Function ExecutarComandoSilencioso(ByVal linhaComando As String) As Long
+    Dim wsh As Object
+    Set wsh = CreateObject("WScript.Shell")
+    ExecutarComandoSilencioso = wsh.Run(linhaComando, 0, True)
+    Set wsh = Nothing
+End Function
+
+Private Function ListarArquivosMp3NaOrdemDaPasta(ByVal pasta As String) As Collection
+    Dim col As New Collection
+    Dim arq As String
+
+    arq = Dir$(JuntarCaminho(pasta, "*.mp3"), vbNormal)
+    Do While Len(arq) > 0
+        col.Add arq
+        arq = Dir$()
+    Loop
+
+    Set ListarArquivosMp3NaOrdemDaPasta = col
+End Function
+
+Private Function GarantirAbaExiste(ByRef abas() As TTabPlaylist, ByRef qtdAbas As Long, ByVal nomeAba As String) As Long
+    Dim i As Long
+    Dim chave As String
+    chave = LCase$(Trim$(nomeAba))
+
+    For i = 1 To qtdAbas
+        If StrComp(abas(i).NomeAba, chave, vbTextCompare) = 0 Then
+            GarantirAbaExiste = i
+            Exit Function
+        End If
+    Next i
+
+    qtdAbas = qtdAbas + 1
+    If qtdAbas = 1 Then
+        ReDim abas(1 To 1)
+    Else
+        ReDim Preserve abas(1 To qtdAbas)
+    End If
+
+    abas(qtdAbas).NomeAba = chave
+    abas(qtdAbas).Quantidade = 0
+    GarantirAbaExiste = qtdAbas
+End Function
+
+Private Sub MesclarNovosNoTopoDaAba(ByRef aba As TTabPlaylist, _
+                                   ByVal prefixoWebPasta As String, _
+                                   ByVal novosArquivos As Collection)
+    Dim novosParaTopo() As TTrackItem
+    Dim qtdNovos As Long
+    Dim combinados() As TTrackItem
+    Dim qtdCombinados As Long
+    Dim i As Long
+    Dim nomeArquivo As String
+    Dim caminhoRelativo As String
+    Dim tituloPadrao As String
+
+    qtdNovos = 0
+    For i = 1 To novosArquivos.Count
+        nomeArquivo = CStr(novosArquivos(i))
+        caminhoRelativo = prefixoWebPasta & "/" & nomeArquivo
+        tituloPadrao = RemoverExtensaoMp3(nomeArquivo)
+
+        If Not JaExisteNaAba(aba, caminhoRelativo, tituloPadrao) Then
+            qtdNovos = qtdNovos + 1
+            If qtdNovos = 1 Then
+                ReDim novosParaTopo(1 To 1)
+            Else
+                ReDim Preserve novosParaTopo(1 To qtdNovos)
+            End If
+            novosParaTopo(qtdNovos).Titulo = tituloPadrao
+            novosParaTopo(qtdNovos).Arquivo = caminhoRelativo
+        End If
+    Next i
+
+    qtdCombinados = qtdNovos + aba.Quantidade
+    If qtdCombinados = 0 Then Exit Sub
+
+    ReDim combinados(1 To qtdCombinados)
+
+    For i = 1 To qtdNovos
+        combinados(i) = novosParaTopo(i)
+    Next i
+
+    For i = 1 To aba.Quantidade
+        combinados(qtdNovos + i) = aba.Itens(i)
+    Next i
+
+    aba.Itens = combinados
+    aba.Quantidade = qtdCombinados
+End Sub
+
+Private Function JaExisteNaAba(ByRef aba As TTabPlaylist, _
+                               ByVal caminhoRelativo As String, _
+                               ByVal tituloPadrao As String) As Boolean
+    Dim i As Long
+    Dim arqExistente As String
+    Dim baseExistente As String
+    Dim baseNovo As String
+
+    baseNovo = UCase$(Trim$(tituloPadrao))
+
+    For i = 1 To aba.Quantidade
+        arqExistente = Trim$(aba.Itens(i).Arquivo)
+        If StrComp(arqExistente, caminhoRelativo, vbTextCompare) = 0 Then
+            JaExisteNaAba = True
+            Exit Function
+        End If
+
+        baseExistente = UCase$(Trim$(RemoverExtensaoMp3(ExtrairNomeArquivo(arqExistente))))
+        If Len(baseExistente) > 0 And baseExistente = baseNovo Then
+            JaExisteNaAba = True
+            Exit Function
+        End If
+    Next i
+
+    JaExisteNaAba = False
+End Function
+
+Private Sub CarregarJsonExistentePorAba(ByVal caminhoJson As String, _
+                                        ByRef abas() As TTabPlaylist, _
+                                        ByRef qtdAbas As Long)
+    Dim conteudo As String
+    Dim posAbreColchete As Long
+    Dim posFechaColchete As Long
+    Dim blocoArray As String
+    Dim nomeAba As String
+    Dim idxAba As Long
+    Dim posObj As Long
+    Dim posFimObj As Long
+    Dim blocoObj As String
+    Dim tituloVal As String
+    Dim arquivoVal As String
+
+    conteudo = LerTextoUtf8(caminhoJson)
+    If Len(Trim$(conteudo)) = 0 Then Exit Sub
+
+    posAbreColchete = InStr(1, conteudo, "[", vbBinaryCompare)
+    Do While posAbreColchete > 0
+        nomeAba = ExtrairNomeChaveAnteriorAoColchete(conteudo, posAbreColchete)
+        posFechaColchete = EncontrarColcheteFechamento(conteudo, posAbreColchete)
+        If posFechaColchete = 0 Then Exit Do
+
+        If Len(Trim$(nomeAba)) > 0 Then
+            idxAba = GarantirAbaExiste(abas, qtdAbas, LCase$(Trim$(nomeAba)))
+            blocoArray = Mid$(conteudo, posAbreColchete + 1, posFechaColchete - posAbreColchete - 1)
+
+            posObj = InStr(1, blocoArray, "{", vbBinaryCompare)
+            Do While posObj > 0
+                posFimObj = InStr(posObj, blocoArray, "}", vbBinaryCompare)
+                If posFimObj = 0 Then Exit Do
+
+                blocoObj = Mid$(blocoArray, posObj + 1, posFimObj - posObj - 1)
+                tituloVal = ExtrairValorChaveJson(blocoObj, "titulo")
+                arquivoVal = ExtrairValorChaveJson(blocoObj, "arquivo")
+
+                If Len(arquivoVal) > 0 Or Len(tituloVal) > 0 Then
+                    abas(idxAba).Quantidade = abas(idxAba).Quantidade + 1
+                    If abas(idxAba).Quantidade = 1 Then
+                        ReDim abas(idxAba).Itens(1 To 1)
+                    Else
+                        ReDim Preserve abas(idxAba).Itens(1 To abas(idxAba).Quantidade)
+                    End If
+                    abas(idxAba).Itens(abas(idxAba).Quantidade).Titulo = tituloVal
+                    abas(idxAba).Itens(abas(idxAba).Quantidade).Arquivo = arquivoVal
+                End If
+
+                posObj = InStr(posFimObj + 1, blocoArray, "{", vbBinaryCompare)
+            Loop
+        End If
+
+        posAbreColchete = InStr(posFechaColchete + 1, conteudo, "[", vbBinaryCompare)
+    Loop
+End Sub
+
+Private Function ExtrairNomeChaveAnteriorAoColchete(ByVal texto As String, ByVal posColchete As Long) As String
+    Dim posAspasFim As Long
+    Dim posAspasInicio As Long
+
+    posAspasFim = InStrRev(texto, """", posColchete - 1, vbBinaryCompare)
+    If posAspasFim = 0 Then Exit Function
+
+    posAspasInicio = InStrRev(texto, """", posAspasFim - 1, vbBinaryCompare)
+    If posAspasInicio = 0 Or posAspasInicio = posAspasFim Then Exit Function
+
+    ExtrairNomeChaveAnteriorAoColchete = Mid$(texto, posAspasInicio + 1, posAspasFim - posAspasInicio - 1)
+End Function
+
+Private Function EncontrarColcheteFechamento(ByVal texto As String, ByVal posAbre As Long) As Long
+    Dim i As Long
+    Dim ch As String
+    Dim dentroString As Boolean
+    Dim escapeAtivo As Boolean
+    Dim nivel As Long
+
+    dentroString = False
+    escapeAtivo = False
+    nivel = 0
+
+    For i = posAbre To Len(texto)
+        ch = Mid$(texto, i, 1)
+        If dentroString Then
+            If escapeAtivo Then
+                escapeAtivo = False
+            ElseIf ch = "\" Then
+                escapeAtivo = True
+            ElseIf ch = """" Then
+                dentroString = False
+            End If
+        Else
+            If ch = """" Then
+                dentroString = True
+            ElseIf ch = "[" Then
+                nivel = nivel + 1
+            ElseIf ch = "]" Then
+                nivel = nivel - 1
+                If nivel = 0 Then
+                    EncontrarColcheteFechamento = i
+                    Exit Function
+                End If
+            End If
+        End If
+    Next i
+End Function
+
+Private Function ExtrairValorChaveJson(ByVal bloco As String, ByVal chave As String) As String
+    Dim padrao As String
+    Dim posChave As Long
+    Dim posDoisPontos As Long
+    Dim posAspasAbre As Long
+    Dim i As Long
+    Dim ch As String
+    Dim escapeAtivo As Boolean
+    Dim resultado As String
+
+    padrao = """" & chave & """"
+    posChave = InStr(1, bloco, padrao, vbTextCompare)
+    If posChave = 0 Then Exit Function
+
+    posDoisPontos = InStr(posChave + Len(padrao), bloco, ":", vbBinaryCompare)
+    If posDoisPontos = 0 Then Exit Function
+
+    posAspasAbre = InStr(posDoisPontos + 1, bloco, """", vbBinaryCompare)
+    If posAspasAbre = 0 Then Exit Function
+
+    escapeAtivo = False
+    resultado = ""
+
+    For i = posAspasAbre + 1 To Len(bloco)
+        ch = Mid$(bloco, i, 1)
+        If escapeAtivo Then
+            Select Case ch
+                Case """", "\", "/": resultado = resultado & ch
+                Case "n": resultado = resultado & vbLf
+                Case "r": resultado = resultado & vbCr
+                Case "t": resultado = resultado & vbTab
+                Case Else: resultado = resultado & ch
+            End Select
+            escapeAtivo = False
+        Else
+            If ch = "\" Then
+                escapeAtivo = True
+            ElseIf ch = """" Then
+                Exit For
+            Else
+                resultado = resultado & ch
+            End If
+        End If
+    Next i
+
+    ExtrairValorChaveJson = resultado
+End Function
+
+Private Function MontarJsonPorAbaFormatado(ByRef abas() As TTabPlaylist, _
+                                           ByVal qtdAbas As Long, _
+                                           ByRef totalNovos As Long, _
+                                           ByRef totalExistentes As Long, _
+                                           ByRef totalFinal As Long) As String
+    Dim sb As String
+    Dim a As Long
+    Dim i As Long
+    Dim linha As String
+    Dim abasComItens As Long
+    Dim indiceEscritaAba As Long
+
+    abasComItens = 0
+    For a = 1 To qtdAbas
+        If abas(a).Quantidade > 0 Then
+            abasComItens = abasComItens + 1
+            totalFinal = totalFinal + abas(a).Quantidade
+        End If
+    Next a
+
+    totalNovos = totalFinal
+    totalExistentes = 0
+
+    sb = "{" & vbCrLf
+    indiceEscritaAba = 0
+
+    For a = 1 To qtdAbas
+        If abas(a).Quantidade > 0 Then
+            indiceEscritaAba = indiceEscritaAba + 1
+            sb = sb & "  """ & EscaparJson(abas(a).NomeAba) & """: [" & vbCrLf
+
+            For i = 1 To abas(a).Quantidade
+                linha = "    { ""titulo"": """ & EscaparJson(abas(a).Itens(i).Titulo) & """, ""arquivo"": """ & EscaparJson(abas(a).Itens(i).Arquivo) & """ }"
+                If i < abas(a).Quantidade Then
+                    linha = linha & ","
+                End If
+                sb = sb & linha & vbCrLf
+            Next i
+
+            sb = sb & "  ]"
+            If indiceEscritaAba < abasComItens Then
+                sb = sb & ","
+            End If
+            sb = sb & vbCrLf
+        End If
+    Next a
+
+    sb = sb & "}" & vbCrLf
+    MontarJsonPorAbaFormatado = sb
+End Function
+
+Private Function EscaparJson(ByVal texto As String) As String
+    Dim s As String
+    s = texto
+    s = Replace(s, "\", "\\")
+    s = Replace(s, """", "\""")
+    s = Replace(s, vbCrLf, "\n")
+    s = Replace(s, vbCr, "\n")
+    s = Replace(s, vbLf, "\n")
+    s = Replace(s, vbTab, "\t")
+    EscaparJson = s
+End Function
+
+Private Function LerTextoUtf8(ByVal caminhoArquivo As String) As String
+    Dim stm As Object
+    Set stm = CreateObject("ADODB.Stream")
+    stm.Type = 2
+    stm.Charset = "utf-8"
+    stm.Open
+    stm.LoadFromFile caminhoArquivo
+    LerTextoUtf8 = stm.ReadText(-1)
+    stm.Close
+    Set stm = Nothing
+End Function
+
+Private Sub SalvarTextoUtf8NoBom(ByVal caminhoArquivo As String, ByVal texto As String)
+    Dim stmText As Object
+    Dim stmBin As Object
+    Dim bytesSemBom As Variant
+
+    Set stmText = CreateObject("ADODB.Stream")
+    stmText.Type = 2
+    stmText.Charset = "utf-8"
+    stmText.Open
+    stmText.WriteText texto, 0
+    stmText.Position = 0
+    stmText.Type = 1
+    stmText.Position = 3
+    bytesSemBom = stmText.Read(-1)
+    stmText.Close
+    Set stmText = Nothing
+
+    Set stmBin = CreateObject("ADODB.Stream")
+    stmBin.Type = 1
+    stmBin.Open
+    stmBin.Write bytesSemBom
+    stmBin.SaveToFile caminhoArquivo, 2
+    stmBin.Close
+    Set stmBin = Nothing
+End Sub
+
+Private Function RemoverExtensaoMp3(ByVal nomeArquivo As String) As String
+    If LCase$(Right$(nomeArquivo, 4)) = ".mp3" Then
+        RemoverExtensaoMp3 = Left$(nomeArquivo, Len(nomeArquivo) - 4)
+    Else
+        RemoverExtensaoMp3 = nomeArquivo
+    End If
+End Function
+
+Private Function ExtrairNomeArquivo(ByVal caminhoCompleto As String) As String
+    Dim posBarra As Long
+    Dim posBarraInv As Long
+    Dim posUltima As Long
+
+    posBarra = InStrRev(caminhoCompleto, "/")
+    posBarraInv = InStrRev(caminhoCompleto, "\")
+    posUltima = IIf(posBarra > posBarraInv, posBarra, posBarraInv)
+
+    If posUltima > 0 Then
+        ExtrairNomeArquivo = Mid$(caminhoCompleto, posUltima + 1)
+    Else
+        ExtrairNomeArquivo = caminhoCompleto
+    End If
+End Function
+
+Private Function JuntarCaminho(ByVal pasta As String, ByVal item As String) As String
+    If Right$(pasta, 1) = "\" Or Right$(pasta, 1) = "/" Then
+        JuntarCaminho = pasta & item
+    Else
+        JuntarCaminho = pasta & "\" & item
+    End If
+End Function
+
+Private Function ArquivoExiste(ByVal caminho As String) As Boolean
+    On Error Resume Next
+    ArquivoExiste = (Len(Dir$(caminho, vbNormal)) > 0)
+    On Error GoTo 0
+End Function
+
+Private Function GarantirPastaExiste(ByVal caminhoPasta As String) As Boolean
+    Dim normalizado As String
+    Dim partes() As String
+    Dim acumulador As String
+    Dim i As Long
+
+    On Error Resume Next
+
+    normalizado = Replace(Trim$(caminhoPasta), "/", "\")
+    If Len(normalizado) = 0 Then Exit Function
+
+    If Len(Dir$(normalizado, vbDirectory)) > 0 Then
+        GarantirPastaExiste = True
+        Exit Function
+    End If
+
+    partes = Split(normalizado, "\")
+    If UBound(partes) >= 0 Then
+        If InStr(1, partes(0), ":", vbBinaryCompare) > 0 Then
+            acumulador = partes(0) & "\"
+            i = 1
+        ElseIf Left$(normalizado, 2) = "\\" Then
+            acumulador = "\\" & partes(2) & "\" & partes(3)
+            i = 4
+        Else
+            acumulador = ""
+            i = 0
+        End If
+
+        For i = i To UBound(partes)
+            If Len(Trim$(partes(i))) > 0 Then
+                If Len(acumulador) = 0 Then
+                    acumulador = partes(i)
+                ElseIf Right$(acumulador, 1) = "\" Then
+                    acumulador = acumulador & partes(i)
+                Else
+                    acumulador = acumulador & "\" & partes(i)
+                End If
+
+                If Len(Dir$(acumulador, vbDirectory)) = 0 Then
+                    MkDir acumulador
+                End If
+            End If
+        Next i
+    End If
+
+    GarantirPastaExiste = (Len(Dir$(normalizado, vbDirectory)) > 0)
+    On Error GoTo 0
+End Function
